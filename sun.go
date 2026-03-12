@@ -175,6 +175,41 @@ func (c Calculator) CrossingTime(date time.Time, altitude, azimuth float64) (tim
 	return refined, nil
 }
 
+func (c Calculator) CrossingTimesInYear(date time.Time, altitude, azimuth float64) ([]time.Time, error) {
+	if err := validateTime(date); err != nil {
+		return nil, err
+	}
+	if math.IsNaN(altitude) || math.IsInf(altitude, 0) || altitude < -90 || altitude > 90 {
+		return nil, fmt.Errorf("altitude out of range: %w", ErrInvalidAngle)
+	}
+	if math.IsNaN(azimuth) || math.IsInf(azimuth, 0) {
+		return nil, fmt.Errorf("azimuth out of range: %w", ErrInvalidAngle)
+	}
+
+	loc := date.Location()
+	current := time.Date(date.Year(), time.January, 1, 0, 0, 0, 0, loc)
+	nextYear := time.Date(date.Year()+1, time.January, 1, 0, 0, 0, 0, loc)
+
+	var crossings []time.Time
+	for ; current.Before(nextYear); current = current.Add(24 * time.Hour) {
+		crossing, err := c.CrossingTime(current, altitude, azimuth)
+		if err == nil {
+			crossings = append(crossings, crossing)
+			continue
+		}
+		if errors.Is(err, ErrNoCrossing) {
+			continue
+		}
+		return nil, err
+	}
+
+	if len(crossings) == 0 {
+		return nil, ErrNoCrossing
+	}
+
+	return crossings, nil
+}
+
 func validateTime(at time.Time) error {
 	if at.IsZero() {
 		return fmt.Errorf("zero time is not timezone aware enough for date-based solar calculations: %w", ErrInvalidTime)

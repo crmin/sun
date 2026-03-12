@@ -137,6 +137,97 @@ func TestCrossingTimeReturnsErrorWhenTargetNotReached(t *testing.T) {
 	}
 }
 
+func TestCrossingTimesInYearIncludesReferenceDay(t *testing.T) {
+	t.Parallel()
+
+	loc := time.FixedZone("UTC+2", 2*60*60)
+	date := time.Date(2026, time.April, 15, 0, 0, 0, 0, loc)
+
+	calc, err := sun.NewCalculator(48.8566, 2.3522)
+	if err != nil {
+		t.Fatalf("NewCalculator() error = %v", err)
+	}
+
+	transit, err := calc.Transit(date)
+	if err != nil {
+		t.Fatalf("Transit() error = %v", err)
+	}
+
+	got, err := calc.CrossingTimesInYear(date, transit.Altitude, transit.Azimuth)
+	if err != nil {
+		t.Fatalf("CrossingTimesInYear() error = %v", err)
+	}
+	if len(got) == 0 {
+		t.Fatal("CrossingTimesInYear() should return at least one time")
+	}
+
+	found := false
+	for _, candidate := range got {
+		if candidate.Location().String() != loc.String() {
+			t.Fatalf("expected timezone %q, got %q", loc, candidate.Location())
+		}
+		if candidate.Year() != 2026 {
+			t.Fatalf("expected result year 2026, got %v", candidate)
+		}
+
+		diff := candidate.Sub(transit.Time)
+		if diff < 0 {
+			diff = -diff
+		}
+		if diff <= 30*time.Second {
+			found = true
+		}
+	}
+
+	if !found {
+		t.Fatalf("expected annual crossings to include transit time %v, got %v", transit.Time, got)
+	}
+}
+
+func TestCrossingTimesInYearReturnsSortedResults(t *testing.T) {
+	t.Parallel()
+
+	loc := time.FixedZone("KST", 9*60*60)
+	date := time.Date(2026, time.March, 12, 0, 0, 0, 0, loc)
+
+	calc, err := sun.NewCalculator(37.539401, 127.123682)
+	if err != nil {
+		t.Fatalf("NewCalculator() error = %v", err)
+	}
+
+	transit, err := calc.Transit(date)
+	if err != nil {
+		t.Fatalf("Transit() error = %v", err)
+	}
+
+	got, err := calc.CrossingTimesInYear(date, transit.Altitude, transit.Azimuth)
+	if err != nil {
+		t.Fatalf("CrossingTimesInYear() error = %v", err)
+	}
+
+	for i := 1; i < len(got); i++ {
+		if got[i].Before(got[i-1]) {
+			t.Fatalf("results should be sorted: %v before %v", got[i], got[i-1])
+		}
+	}
+}
+
+func TestCrossingTimesInYearReturnsErrorWhenTargetNotReached(t *testing.T) {
+	t.Parallel()
+
+	loc := time.FixedZone("KST", 9*60*60)
+	date := time.Date(2026, time.December, 21, 0, 0, 0, 0, loc)
+
+	calc, err := sun.NewCalculator(37.5665, 126.9780)
+	if err != nil {
+		t.Fatalf("NewCalculator() error = %v", err)
+	}
+
+	if _, err := calc.CrossingTimesInYear(date, 89.9, 180); err == nil {
+		t.Fatal("CrossingTimesInYear() should fail when the target is never reached in the year")
+	}
+}
+
 func TestDailyEventsAllowMissingPolarEvents(t *testing.T) {
 	t.Parallel()
 

@@ -7,6 +7,7 @@
 - 날짜별 일출(`고도 = 0`)과 일몰 시각 계산
 - 날짜별 태양 남중 시각과 그때의 고도/방위각 계산
 - 특정 날짜에 태양이 임의의 고도와 방위각을 지나는 시각 계산
+- 특정 날짜가 속한 연도 안에서 태양이 임의의 고도와 방위각을 지나는 모든 시각 계산
 
 ## 사용 예시
 
@@ -53,15 +54,21 @@ func main() {
 		panic(err)
 	}
 
+	crossings, err := calc.CrossingTimesInYear(date, transit.Altitude, transit.Azimuth)
+	if err != nil {
+		panic(err)
+	}
+
 	fmt.Println("sunrise:", events.Sunrise)
 	fmt.Println("transit:", transit.Time, transit.Altitude, transit.Azimuth)
 	fmt.Println("position:", position.Time, position.Altitude, position.Azimuth)
 	fmt.Println("crossing:", crossing)
+	fmt.Println("annual crossings:", len(crossings))
 	fmt.Println("sunset:", events.Sunset)
 }
 ```
 
-실행 가능한 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다. 이 예제는 `NewCalculator`, `DailyEvents`, `Transit`, `PositionAt`, `CrossingTime`를 모두 사용한다.
+실행 가능한 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다. 이 예제는 `NewCalculator`, `DailyEvents`, `Transit`, `PositionAt`, `CrossingTime`, `CrossingTimesInYear`를 모두 사용한다.
 
 좌표 입력 예시에 `lat=127.123682`, `lon=37.539401`처럼 위도/경도가 뒤바뀌면 위도 범위를 벗어나므로, 문서와 예제는 한국 위치에 맞는 `lat=37.539401`, `lon=127.123682`를 사용한다.
 

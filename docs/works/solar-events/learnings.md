@@ -10,6 +10,7 @@
 - 확인 내용: 입력 타임존은 위경도와 독립적이어야 하며, 계산 기준 위치와 반환 타임존을 분리해야 함.
 - 구현 내용: `DailyEvents`는 박명/일출/일몰이 없는 날짜를 `nil`로 표현하고, `Transit`과 `CrossingTime`은 같은 위치 계산 코어를 재사용함.
 - 구현 내용: 예제는 `Asia/Seoul` 기준 2026-03-12와 `lat=37.539401`, `lon=127.123682`를 사용하도록 맞췄고, 모든 공개 메소드를 한 번씩 호출하도록 확장함.
+- 구현 내용: 연 단위 탐색은 입력 날짜의 연도 전체를 순회하면서 날짜별 `CrossingTime`을 재사용해 모든 일치 시각을 수집함.
 - 확인 내용: 사용자 제공 좌표 표기 `lat=127.123682`, `lon=37.539401`는 위도 범위를 벗어나므로 실제 예제에는 위경도를 교정해 반영함.
-- 검증 결과: `just test --cover` 기준 루트 패키지 92.2%, `examples/basic` 81.0% coverage를 확인했고 `go build .`도 통과함.
+- 검증 결과: `just test --cover` 기준 루트 패키지 91.1%, `examples/basic` 84.8% coverage를 확인했고 `go build .`도 통과함.
 - 재사용 키워드: solar-position, twilight, timezone-aware, transit, crossing-time

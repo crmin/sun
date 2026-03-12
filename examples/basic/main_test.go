@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestWriteExamplePrintsSolarEvents(t *testing.T) {
@@ -32,6 +33,8 @@ func TestWriteExamplePrintsSolarEvents(t *testing.T) {
 		"transit:",
 		"position at 09:00:",
 		"crossing time for transit alt/az:",
+		"annual crossings for transit alt/az:",
+		"annual crossing 1:",
 		"sunset:",
 		"civil dusk:",
 		"nautical dusk:",
@@ -51,11 +54,45 @@ func TestWriteExampleReturnsWriterError(t *testing.T) {
 		t.Fatalf("exampleDate() error = %v", err)
 	}
 
-	for _, failAt := range []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} {
+	counter := &countingWriter{}
+	if err := writeExample(counter, date); err != nil {
+		t.Fatalf("writeExample() error = %v", err)
+	}
+
+	for failAt := 1; failAt <= counter.writes; failAt++ {
 		err := writeExample(&failingWriter{failAt: failAt}, date)
 		if err == nil {
 			t.Fatalf("writeExample() should return writer error at write %d", failAt)
 		}
+	}
+}
+
+func TestExampleDateUsesSeoulTimezone(t *testing.T) {
+	t.Parallel()
+
+	date, err := exampleDate()
+	if err != nil {
+		t.Fatalf("exampleDate() error = %v", err)
+	}
+
+	if got := date.Location().String(); got != "Asia/Seoul" {
+		t.Fatalf("expected Asia/Seoul timezone, got %q", got)
+	}
+	if date.Format("2006-01-02") != "2026-03-12" {
+		t.Fatalf("expected 2026-03-12, got %s", date.Format("2006-01-02"))
+	}
+}
+
+func TestFormatTime(t *testing.T) {
+	t.Parallel()
+
+	if got := formatTime(nil); got != "n/a" {
+		t.Fatalf("expected n/a for nil time, got %q", got)
+	}
+
+	at := time.Date(2026, time.March, 12, 9, 0, 0, 0, time.UTC)
+	if got := formatTime(&at); got != at.Format(time.RFC3339) {
+		t.Fatalf("expected RFC3339 time, got %q", got)
 	}
 }
 
@@ -84,7 +121,7 @@ func TestMainPrintsSolarEvents(t *testing.T) {
 	if _, err := io.Copy(&output, reader); err != nil {
 		t.Fatalf("io.Copy() error = %v", err)
 	}
-	if !strings.Contains(output.String(), "crossing time for transit alt/az:") {
+	if !strings.Contains(output.String(), "annual crossings for transit alt/az:") {
 		t.Fatalf("expected main() output to contain crossing line, got %q", output.String())
 	}
 }
@@ -99,5 +136,14 @@ func (w *failingWriter) Write(p []byte) (int, error) {
 	if w.writes == w.failAt {
 		return 0, errors.New("write failed")
 	}
+	return len(p), nil
+}
+
+type countingWriter struct {
+	writes int
+}
+
+func (w *countingWriter) Write(p []byte) (int, error) {
+	w.writes++
 	return len(p), nil
 }

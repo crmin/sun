@@ -52,6 +52,11 @@ func writeExample(w io.Writer, date time.Time) error {
 		return err
 	}
 
+	annualCrossings, err := calc.CrossingTimesInYear(date, transit.Altitude, transit.Azimuth)
+	if err != nil {
+		return err
+	}
+
 	if _, err := fmt.Fprintf(w, "location: lat=%.6f lon=%.6f tz=%s\n", latitude, longitude, date.Location()); err != nil {
 		return err
 	}
@@ -78,6 +83,17 @@ func writeExample(w io.Writer, date time.Time) error {
 	}
 	if _, err := fmt.Fprintf(w, "crossing time for transit alt/az: %s\n", crossing.Format(time.RFC3339)); err != nil {
 		return err
+	}
+	if _, err := fmt.Fprintf(w, "annual crossings for transit alt/az: %d\n", len(annualCrossings)); err != nil {
+		return err
+	}
+	for i, annualCrossing := range annualCrossings {
+		if i >= 3 {
+			break
+		}
+		if _, err := fmt.Fprintf(w, "annual crossing %d: %s\n", i+1, annualCrossing.Format(time.RFC3339)); err != nil {
+			return err
+		}
 	}
 	if _, err := fmt.Fprintf(w, "sunset: %v\n", formatTime(events.Sunset)); err != nil {
 		return err
