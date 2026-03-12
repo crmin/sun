@@ -21,12 +21,17 @@ import (
 )
 
 func main() {
-	calc, err := sun.NewCalculator(37.5665, 126.9780)
+	loc, err := time.LoadLocation("Asia/Seoul")
 	if err != nil {
 		panic(err)
 	}
 
-	date := time.Date(2026, time.March, 20, 0, 0, 0, 0, time.UTC)
+	calc, err := sun.NewCalculator(37.539401, 127.123682)
+	if err != nil {
+		panic(err)
+	}
+
+	date := time.Date(2026, time.March, 12, 0, 0, 0, 0, loc)
 
 	events, err := calc.DailyEvents(date)
 	if err != nil {
@@ -38,13 +43,27 @@ func main() {
 		panic(err)
 	}
 
+	position, err := calc.PositionAt(time.Date(2026, time.March, 12, 9, 0, 0, 0, loc))
+	if err != nil {
+		panic(err)
+	}
+
+	crossing, err := calc.CrossingTime(date, transit.Altitude, transit.Azimuth)
+	if err != nil {
+		panic(err)
+	}
+
 	fmt.Println("sunrise:", events.Sunrise)
-	fmt.Println("sunset:", events.Sunset)
 	fmt.Println("transit:", transit.Time, transit.Altitude, transit.Azimuth)
+	fmt.Println("position:", position.Time, position.Altitude, position.Azimuth)
+	fmt.Println("crossing:", crossing)
+	fmt.Println("sunset:", events.Sunset)
 }
 ```
 
-실행 가능한 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다.
+실행 가능한 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다. 이 예제는 `NewCalculator`, `DailyEvents`, `Transit`, `PositionAt`, `CrossingTime`를 모두 사용한다.
+
+좌표 입력 예시에 `lat=127.123682`, `lon=37.539401`처럼 위도/경도가 뒤바뀌면 위도 범위를 벗어나므로, 문서와 예제는 한국 위치에 맞는 `lat=37.539401`, `lon=127.123682`를 사용한다.
 
 ## 입력 시간대
 - 계산은 항상 `Calculator`의 위도/경도 기준으로 수행된다.
