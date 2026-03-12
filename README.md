@@ -68,7 +68,15 @@ func main() {
 }
 ```
 
-실행 가능한 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다. 이 예제는 `NewCalculator`, `DailyEvents`, `Transit`, `PositionAt`, `CrossingTime`, `CrossingTimesInYear`를 모두 사용한다.
+실행 가능한 종합 예제는 [examples/basic/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/basic/main.go)에 있다. 이 예제는 `NewCalculator`, `DailyEvents`, `Transit`, `PositionAt`, `CrossingTime`, `CrossingTimesInYear`를 모두 사용한다.
+
+연간 동일 고도·방위각 시각 조회 전용 CLI 예제는 [examples/annual-crossings/main.go](/Users/crmin/workspace/crmin/pkg/sun/examples/annual-crossings/main.go)에 있다.
+
+```bash
+go run ./examples/annual-crossings 37.539401 127.123682 2026-03-12 45.5 180
+```
+
+이 CLI는 `date`를 `Asia/Seoul` 기준 `YYYY-MM-DD`로 해석하고, 해당 연도 안에서 태양이 지정한 `alt`, `az`를 지나는 모든 시각을 출력한다.
 
 좌표 입력 예시에 `lat=127.123682`, `lon=37.539401`처럼 위도/경도가 뒤바뀌면 위도 범위를 벗어나므로, 문서와 예제는 한국 위치에 맞는 `lat=37.539401`, `lon=127.123682`를 사용한다.
 
